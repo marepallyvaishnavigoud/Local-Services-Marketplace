@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE status_history
+  ADD COLUMN IF NOT EXISTS reason TEXT;
+
+COMMIT;

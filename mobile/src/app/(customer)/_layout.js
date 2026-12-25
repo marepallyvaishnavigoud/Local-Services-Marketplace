@@ -1,0 +1,3 @@
+import { Stack, Redirect } from 'expo-router';
+import { useSession } from '../../auth/session';
+export default function CustomerLayout() { const {user}=useSession(); if(user&&user.role!=='customer')return <Redirect href="/(provider)/(tabs)"/>; return <Stack screenOptions={{headerTintColor:'#176b52',headerTitleStyle:{fontWeight:'700'}}}><Stack.Screen name="(tabs)" options={{headerShown:false}}/><Stack.Screen name="provider/[providerId]" options={{title:'Provider'}}/><Stack.Screen name="request/new" options={{title:'Request service'}}/><Stack.Screen name="request/[requestId]" options={{title:'Request details'}}/><Stack.Screen name="reviews/[providerId]" options={{title:'Customer reviews'}}/></Stack>; }

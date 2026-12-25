@@ -1,0 +1,12 @@
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { Text } from 'react-native';
+import { providerApi, reviewApi } from '../../../api/services';
+import { errorMessage } from '../../../api/client';
+import { Badge, Button, Card, Notice, Page, Row, Stars, Title, uiStyles, colors } from '../../../components/ui';
+export default function ProviderDashboard() {
+ const [data,setData]=useState(null);const [rating,setRating]=useState(null);const [error,setError]=useState('');
+ const load=useCallback(async()=>{try{const d=await providerApi.dashboard();setData(d);const s=await reviewApi.summary(d.profile.provider_id);setRating(s.summary);}catch(e){setError(errorMessage(e));}},[]);useFocusEffect(useCallback(() => { load(); }, [load]));
+ if(!data)return <Page><Title eyebrow="Provider workspace">Business overview</Title><Notice>{error}</Notice></Page>;
+ return <Page><Title eyebrow="Provider workspace" subtitle="Your business and incoming service activity at a glance.">Good work, {data.profile.business_name}</Title><Card style={{backgroundColor:colors.mint,borderColor:colors.mint}}><Row><Text style={uiStyles.cardTitle}>Availability</Text><Badge tone={data.profile.is_available?'good':'bad'}>{data.profile.is_available?'Available':'Unavailable'}</Badge></Row><Text style={uiStyles.body}>Your current profile is visible to customers who match your service areas and categories.</Text><Button title="Manage profile" variant="outline" onPress={()=>router.push('/(provider)/(tabs)/profile')}/></Card><Row style={{flexWrap:'wrap',justifyContent:'flex-start'}}>{[['Incoming',data.total_incoming_requests],['Pending',data.pending_requests],['Active',data.accepted_requests+data.in_progress_requests],['Completed',data.completed_requests]].map(([label,value])=><Card key={label} style={{minWidth:'46%',flexGrow:1}}><Text style={{fontSize:24,fontWeight:'800',color:colors.forest}}>{value}</Text><Text style={uiStyles.body}>{label} requests</Text></Card>)}</Row><Card><Text style={uiStyles.cardTitle}>Customer rating</Text><Row><Stars value={rating?.average_rating||0}/><Text style={uiStyles.body}>{rating?.total_reviews||0} reviews</Text></Row><Button title="Read reviews" variant="outline" onPress={()=>router.push('/(provider)/(tabs)/reviews')}/></Card><Button title="Review incoming requests" onPress={()=>router.push('/(provider)/(tabs)/requests')}/></Page>;
+}
