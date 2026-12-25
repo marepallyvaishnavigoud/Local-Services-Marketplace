@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local Services Marketplace — Database Documentation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .cover {
+    text-align: center;
+    padding: 80px 0 60px;
+    border-bottom: 3px solid #065f46;
+    margin-bottom: 48px;
+  }
+  .cover .doc-number { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; margin-bottom: 12px; }
+  .cover h1 { font-size: 28px; font-weight: 700; color: #065f46; margin-bottom: 8px; }
+  .cover h2 { font-size: 16px; font-weight: 400; color: #374151; margin-bottom: 32px; }
+  .cover .meta { font-size: 12px; color: #6b7280; line-height: 2; }
+  .cover .meta strong { color: #374151; }
+  h3 { font-size: 15px; font-weight: 700; color: #065f46; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #d1fae5; }
+  h4 { font-size: 13px; font-weight: 700; color: #374151; margin: 20px 0 6px; }
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 8px 0 12px 22px; }
+  li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 12px; }
+  th { background: #065f46; color: #fff; padding: 7px 10px; text-align: left; font-weight: 600; }
+  td { padding: 6px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  pre { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 4px; padding: 12px 14px; font-size: 11px; font-family: 'Consolas', 'Courier New', monospace; overflow-x: auto; margin: 10px 0 16px; white-space: pre; }
+  code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+  .badge-pk  { background: #fef3c7; color: #92400e; padding: 1px 6px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .badge-fk  { background: #dbeafe; color: #1e40af; padding: 1px 6px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .badge-uq  { background: #ede9fe; color: #5b21b6; padding: 1px 6px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .badge-idx { background: #d1fae5; color: #065f46; padding: 1px 6px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .callout { background: #ecfdf5; border-left: 4px solid #065f46; padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #9ca3af; text-align: center; }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 11px; }
+    .cover { padding: 40px 0 30px; }
+    h3 { page-break-after: avoid; }
+    table, pre { page-break-inside: avoid; }
+    @page { margin: 18mm 16mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="doc-number">Document 2 of 5</div>
+  <h1>Local Services Marketplace</h1>
+  <h2>Database Documentation</h2>
+  <div class="meta">
+    <strong>Author:</strong> Vaishnavi<br>
+    <strong>Database:</strong> PostgreSQL via Supabase<br>
+    <strong>Schema source:</strong> backend/database/schema.sql<br>
+    <strong>Date:</strong> 2026-12-26
+  </div>
+</div>
+
+<h3>1. Database Overview</h3>
+<p>The database consists of seven tables with UUID primary keys, foreign-key constraints, and <code>TIMESTAMPTZ</code> audit columns. All tables are created with <code>IF NOT EXISTS</code> guards, making the schema idempotent. Eight service categories are seeded via <code>backend/database/seed.sql</code>.</p>
+
+<table>
+  <tr><th>Table</th><th>Purpose</th><th>Rows at seed</th></tr>
+  <tr><td><code>users</code></td><td>Customer and provider accounts; role is <code>customer</code> or <code>provider</code></td><td>0 (created at registration)</td></tr>
+  <tr><td><code>provider_profiles</code></td><td>Business name, description, service areas (TEXT[]), indicative price, availability</td><td>0</td></tr>
+  <tr><td><code>categories</code></td><td>Eight shared service categories</td><td>8</td></tr>
+  <tr><td><code>provider_categories</code></td><td>Many-to-many join: providers ↔ categories</td><td>0</td></tr>
+  <tr><td><code>service_requests</code></td><td>Requests linking a customer, provider, and category; status workflow</td><td>0</td></tr>
+  <tr><td><code>status_history</code></td><td>Ordered log of every status transition with optional rejection reason</td><td>0</td></tr>
+  <tr><td><code>reviews</code></td><td>One review per completed request; 1–5 star rating and comment</td><td>0</td></tr>
+</table>
+
+<h3>2. Table Definitions</h3>
+
+<h4>users</h4>
+<table>
+  <tr><th>Column</th><th>Type</th><th>Constraints</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="badge-pk">PK</span> DEFAULT gen_random_uuid()</td></tr>
+  <tr><td><code>name</code></td><td>TEXT</td><td>NOT NULL</td></tr>
+  <tr><td><code>email</code></td><td>TEXT</td><td>NOT NULL, <span class="badge-uq">UNIQUE</span> (users_email_unique)</td></tr>
+  <tr><td><code>password_hash</code></td><td>TEXT</td><td>NOT NULL — bcrypt hash, never returned in API responses</td></tr>
+  <tr><td><code>role</code></td><td>TEXT</td><td>NOT NULL, CHECK IN ('customer', 'provider')</td></tr>
+  <tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+  <tr><td><code>updated_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+</table>
+
+<h4>provider_profiles</h4>
+<table>
+  <tr><th>Column</th><th>Type</th><th>Constraints</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="badge-pk">PK</span></td></tr>
+  <tr><td><code>user_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-uq">UNIQUE</span>, <span class="badge-fk">FK</span> → users(id) ON DELETE CASCADE</td></tr>
+  <tr><td><code>business_name</code></td><td>TEXT</td><td>NOT NULL</td></tr>
+  <tr><td><code>description</code></td><td>TEXT</td><td>NOT NULL DEFAULT ''</td></tr>
+  <tr><td><code>service_areas</code></td><td>TEXT[]</td><td>NOT NULL DEFAULT '{}'</td></tr>
+  <tr><td><code>indicative_price</code></td><td>NUMERIC(12,2)</td><td>CHECK (IS NULL OR >= 0)</td></tr>
+  <tr><td><code>is_available</code></td><td>BOOLEAN</td><td>NOT NULL DEFAULT TRUE</td></tr>
+  <tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+  <tr><td><code>updated_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+</table>
+
+<h4>categories</h4>
+<table>
+  <tr><th>Column</th><th>Type</th><th>Constraints</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="badge-pk">PK</span></td></tr>
+  <tr><td><code>name</code></td><td>TEXT</td><td>NOT NULL, <span class="badge-uq">UNIQUE</span></td></tr>
+  <tr><td><code>description</code></td><td>TEXT</td><td>NOT NULL DEFAULT ''</td></tr>
+  <tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+</table>
+<p>Seeded values: Plumbing, Electrical, Cleaning, Carpentry, Painting, AC Repair, Home Appliance Repair, Pest Control.</p>
+
+<h4>provider_categories</h4>
+<table>
+  <tr><th>Column</th><th>Type</th><th>Constraints</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="badge-pk">PK</span></td></tr>
+  <tr><td><code>provider_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-fk">FK</span> → users(id) ON DELETE CASCADE</td></tr>
+  <tr><td><code>category_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-fk">FK</span> → categories(id) ON DELETE CASCADE</td></tr>
+  <tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+  <tr><td colspan="3"><span class="badge-uq">UNIQUE</span> (provider_id, category_id) — provider_categories_provider_category_unique</td></tr>
+</table>
+
+<h4>service_requests</h4>
+<table>
+  <tr><th>Column</th><th>Type</th><th>Constraints</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="badge-pk">PK</span></td></tr>
+  <tr><td><code>customer_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-fk">FK</span> → users(id) ON DELETE RESTRICT</td></tr>
+  <tr><td><code>provider_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-fk">FK</span> → users(id) ON DELETE RESTRICT</td></tr>
+  <tr><td><code>category_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-fk">FK</span> → categories(id) ON DELETE RESTRICT</td></tr>
+  <tr><td><code>description</code></td><td>TEXT</td><td>NOT NULL</td></tr>
+  <tr><td><code>service_address</code></td><td>TEXT</td><td>NOT NULL</td></tr>
+  <tr><td><code>requested_date</code></td><td>DATE</td><td>NOT NULL</td></tr>
+  <tr><td><code>preferred_time</code></td><td>TIME</td><td>nullable</td></tr>
+  <tr><td><code>additional_notes</code></td><td>TEXT</td><td>NOT NULL DEFAULT ''</td></tr>
+  <tr><td><code>status</code></td><td>TEXT</td><td>NOT NULL DEFAULT 'pending', CHECK IN ('pending','accepted','in_progress','completed','cancelled','rejected')</td></tr>
+  <tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+  <tr><td><code>updated_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+  <tr><td colspan="3">CHECK service_request_distinct_parties: customer_id &lt;&gt; provider_id</td></tr>
+</table>
+
+<h4>status_history</h4>
+<table>
+  <tr><th>Column</th><th>Type</th><th>Constraints</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="badge-pk">PK</span></td></tr>
+  <tr><td><code>request_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-fk">FK</span> → service_requests(id) ON DELETE CASCADE</td></tr>
+  <tr><td><code>old_status</code></td><td>TEXT</td><td>nullable, CHECK IN valid statuses</td></tr>
+  <tr><td><code>new_status</code></td><td>TEXT</td><td>NOT NULL, CHECK IN valid statuses</td></tr>
+  <tr><td><code>reason</code></td><td>TEXT</td><td>nullable — stores rejection reason</td></tr>
+  <tr><td><code>changed_by</code></td><td>UUID</td><td>NOT NULL, <span class="badge-fk">FK</span> → users(id) ON DELETE RESTRICT</td></tr>
+  <tr><td><code>changed_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+</table>
+
+<h4>reviews</h4>
+<table>
+  <tr><th>Column</th><th>Type</th><th>Constraints</th></tr>
+  <tr><td><code>id</code></td><td>UUID</td><td><span class="badge-pk">PK</span></td></tr>
+  <tr><td><code>request_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-uq">UNIQUE</span>, <span class="badge-fk">FK</span> → service_requests(id) ON DELETE CASCADE</td></tr>
+  <tr><td><code>customer_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-fk">FK</span> → users(id) ON DELETE RESTRICT</td></tr>
+  <tr><td><code>provider_id</code></td><td>UUID</td><td>NOT NULL, <span class="badge-fk">FK</span> → users(id) ON DELETE RESTRICT</td></tr>
+  <tr><td><code>rating</code></td><td>SMALLINT</td><td>NOT NULL, CHECK BETWEEN 1 AND 5</td></tr>
+  <tr><td><code>comment</code></td><td>TEXT</td><td>NOT NULL DEFAULT ''</td></tr>
+  <tr><td><code>created_at</code></td><td>TIMESTAMPTZ</td><td>NOT NULL DEFAULT NOW()</td></tr>
+  <tr><td colspan="3">CHECK review_distinct_parties: customer_id &lt;&gt; provider_id</td></tr>
+</table>
+
+<h3>3. Indexes</h3>
+<table>
+  <tr><th>Index name</th><th>Table</th><th>Columns</th><th>Type</th></tr>
+  <tr><td><code>provider_profiles_available_idx</code></td><td>provider_profiles</td><td>is_available</td><td>B-tree</td></tr>
+  <tr><td><code>provider_profiles_price_idx</code></td><td>provider_profiles</td><td>indicative_price</td><td>B-tree</td></tr>
+  <tr><td><code>provider_profiles_service_areas_idx</code></td><td>provider_profiles</td><td>service_areas</td><td>GIN</td></tr>
+  <tr><td><code>provider_categories_category_idx</code></td><td>provider_categories</td><td>category_id</td><td>B-tree</td></tr>
+  <tr><td><code>service_requests_customer_created_idx</code></td><td>service_requests</td><td>customer_id, created_at DESC</td><td>B-tree</td></tr>
+  <tr><td><code>service_requests_provider_status_idx</code></td><td>service_requests</td><td>provider_id, status</td><td>B-tree</td></tr>
+  <tr><td><code>service_requests_category_idx</code></td><td>service_requests</td><td>category_id</td><td>B-tree</td></tr>
+  <tr><td><code>status_history_request_changed_idx</code></td><td>status_history</td><td>request_id, changed_at DESC</td><td>B-tree</td></tr>
+  <tr><td><code>status_history_changed_by_idx</code></td><td>status_history</td><td>changed_by</td><td>B-tree</td></tr>
+  <tr><td><code>reviews_provider_created_idx</code></td><td>reviews</td><td>provider_id, created_at DESC</td><td>B-tree</td></tr>
+  <tr><td><code>reviews_customer_created_idx</code></td><td>reviews</td><td>customer_id, created_at DESC</td><td>B-tree</td></tr>
+</table>
+
+<h3>4. Entity Relationship Diagram</h3>
+<div class="callout">No graphical ER diagram file is included in the project. The diagram below is derived directly from the schema SQL constraints.</div>
+<pre>
+┌─────────────────────┐         ┌──────────────────────────┐
+│        users        │         │     provider_profiles    │
+│─────────────────────│         │──────────────────────────│
+│ id          UUID PK │◄────────│ user_id     UUID FK UNIQ │
+│ name        TEXT    │    1:1  │ business_name TEXT        │
+│ email       TEXT UQ │         │ description TEXT          │
+│ password_hash TEXT  │         │ service_areas TEXT[]      │
+│ role        TEXT    │         │ indicative_price NUMERIC  │
+│ created_at  TSTZ    │         │ is_available BOOLEAN      │
+│ updated_at  TSTZ    │         └──────────────────────────┘
+└──────────┬──────────┘
+           │                    ┌──────────────────────────┐
+           │  1:N               │       categories         │
+           │                    │──────────────────────────│
+           │                    │ id    UUID PK            │
+           │                    │ name  TEXT UQ            │
+           │                    │ description TEXT         │
+           │                    └────────────┬─────────────┘
+           │                                 │
+           │         ┌───────────────────────┘
+           │         │  M:N via provider_categories
+           │         ▼
+           │  ┌──────────────────────────┐
+           │  │   provider_categories    │
+           │  │──────────────────────────│
+           │  │ id          UUID PK      │
+           │  │ provider_id UUID FK ──►users
+           │  │ category_id UUID FK ──►categories
+           │  │ UNIQUE(provider_id, category_id)
+           │  └──────────────────────────┘
+           │
+           │  ┌──────────────────────────────────────────┐
+           └─►│           service_requests               │
+              │──────────────────────────────────────────│
+              │ id             UUID PK                   │
+              │ customer_id    UUID FK ──► users         │
+              │ provider_id    UUID FK ──► users         │
+              │ category_id    UUID FK ──► categories    │
+              │ description    TEXT                      │
+              │ service_address TEXT                     │
+              │ requested_date DATE                      │
+              │ preferred_time TIME                      │
+              │ additional_notes TEXT                    │
+              │ status         TEXT (workflow below)     │
+              └──────────────┬───────────────────────────┘
+                             │ 1:N
+              ┌──────────────▼───────────────────────────┐
+              │           status_history                  │
+              │──────────────────────────────────────────│
+              │ id          UUID PK                      │
+              │ request_id  UUID FK ──► service_requests │
+              │ old_status  TEXT nullable                 │
+              │ new_status  TEXT NOT NULL                 │
+              │ reason      TEXT nullable                 │
+              │ changed_by  UUID FK ──► users            │
+              │ changed_at  TSTZ                         │
+              └──────────────────────────────────────────┘
+
+              ┌──────────────────────────────────────────┐
+              │               reviews                    │
+              │──────────────────────────────────────────│
+              │ id          UUID PK                      │
+              │ request_id  UUID FK UNIQUE ──► service_requests
+              │ customer_id UUID FK ──► users            │
+              │ provider_id UUID FK ──► users            │
+              │ rating      SMALLINT (1–5)               │
+              │ comment     TEXT                         │
+              │ created_at  TSTZ                         │
+              └──────────────────────────────────────────┘
+</pre>
+
+<h3>5. Status Workflow</h3>
+<pre>
+  Customer creates request
+          │
+          ▼
+       pending ──────────────────────────────► cancelled  (customer DELETE)
+          │
+          ├──────────────────────────────────► rejected   (provider PATCH /reject)
+          │
+          ▼
+       accepted  (provider PATCH /accept)
+          │
+          ▼
+      in_progress  (provider PATCH /status  { "status": "in_progress" })
+          │
+          ▼
+       completed   (provider PATCH /status  { "status": "completed" })
+          │
+          ▼
+    review eligible  (customer POST /reviews)
+</pre>
+<p>Every transition inserts a row into <code>status_history</code> within the same database transaction. A failed transition adds no history row.</p>
+
+<h3>6. Migrations</h3>
+<table>
+  <tr><th>File</th><th>Change</th><th>Incorporated in schema.sql</th></tr>
+  <tr><td>002_provider_categories.sql</td><td>Creates provider_categories table</td><td>Yes</td></tr>
+  <tr><td>003_service_request_preferences.sql</td><td>Adds preferred_time, additional_notes, price index</td><td>Yes</td></tr>
+  <tr><td>004_status_history_reason.sql</td><td>Adds nullable reason column to status_history</td><td>Yes</td></tr>
+</table>
+<p>New installations run <code>schema.sql</code> only. Existing databases that were set up before these migrations can run the individual migration files.</p>
+
+<div class="footer">
+  Local Services Marketplace &nbsp;·&nbsp; Document 2 of 5: Database Documentation &nbsp;·&nbsp; Author: Vaishnavi &nbsp;·&nbsp; 2026-12-26
+</div>
+</body>
+</html>

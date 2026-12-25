@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local Services Marketplace — Submission Documents</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 1.7; color: #1a1a1a; background: #f9fafb; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); max-width: 700px; width: 100%; padding: 48px 52px; }
+  h1 { font-size: 22px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+  .subtitle { color: #6b7280; font-size: 13px; margin-bottom: 8px; }
+  .author { font-size: 13px; color: #374151; margin-bottom: 32px; }
+  .author a { color: #1a56db; text-decoration: none; }
+  .divider { border: none; border-top: 1px solid #e5e7eb; margin: 0 0 28px; }
+  .doc-list { list-style: none; margin-bottom: 36px; }
+  .doc-list li { display: flex; align-items: flex-start; gap: 16px; padding: 14px 0; border-bottom: 1px solid #f3f4f6; }
+  .doc-list li:last-child { border-bottom: none; }
+  .num { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
+  .n1 { background: #1a56db; }
+  .n2 { background: #065f46; }
+  .n3 { background: #7c3aed; }
+  .n4 { background: #b45309; }
+  .n5 { background: #0e7490; }
+  .doc-info { flex: 1; }
+  .doc-title { font-weight: 700; font-size: 14px; color: #111827; }
+  .doc-desc  { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .doc-link  { display: inline-block; margin-top: 6px; font-size: 12px; color: #1a56db; text-decoration: none; font-weight: 600; }
+  .doc-link:hover { text-decoration: underline; }
+  .instructions { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 16px 20px; font-size: 12px; color: #0c4a6e; }
+  .instructions strong { display: block; margin-bottom: 6px; font-size: 13px; }
+  .instructions ol { margin-left: 18px; }
+  .instructions li { margin-bottom: 4px; }
+  @media print { body { display: block; background: #fff; } .card { box-shadow: none; padding: 0; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Local Services Marketplace</h1>
+  <div class="subtitle">Submission Documentation Package</div>
+  <div class="author">
+    Author: <strong>Vaishnavi</strong> &nbsp;·&nbsp;
+    <a href="https://github.com/marepallyvaishnavigoud" target="_blank">github.com/marepallyvaishnavigoud</a> &nbsp;·&nbsp;
+    2026-12-26
+  </div>
+  <hr class="divider">
+
+  <ul class="doc-list">
+    <li>
+      <div class="num n1">1</div>
+      <div class="doc-info">
+        <div class="doc-title">Project Overview</div>
+        <div class="doc-desc">Problem statement, objectives, customer and provider features, technology stack, system architecture, folder structure, installation and setup instructions.</div>
+        <a class="doc-link" href="01-project-overview.html" target="_blank">Open document →</a>
+      </div>
+    </li>
+    <li>
+      <div class="num n2">2</div>
+      <div class="doc-info">
+        <div class="doc-title">Database Documentation</div>
+        <div class="doc-desc">All seven tables with columns, types, and constraints; indexes; entity relationship diagram; status workflow; migration history.</div>
+        <a class="doc-link" href="02-database-documentation.html" target="_blank">Open document →</a>
+      </div>
+    </li>
+    <li>
+      <div class="num n3">3</div>
+      <div class="doc-info">
+        <div class="doc-title">API Documentation</div>
+        <div class="doc-desc">All endpoints, HTTP methods, authentication requirements, query parameters, and example request/response bodies for all route groups.</div>
+        <a class="doc-link" href="03-api-documentation.html" target="_blank">Open document →</a>
+      </div>
+    </li>
+    <li>
+      <div class="num n4">4</div>
+      <div class="doc-info">
+        <div class="doc-title">Testing and Security Report</div>
+        <div class="doc-desc">Phase 10 and Phase 11 results: 77 backend regression checks, mobile build checks, PostgreSQL TLS fix, dependency advisories, security review, and known limitations.</div>
+        <a class="doc-link" href="04-testing-security-report.html" target="_blank">Open document →</a>
+      </div>
+    </li>
+    <li>
+      <div class="num n5">5</div>
+      <div class="doc-info">
+        <div class="doc-title">Phase 12 and Deployment Report</div>
+        <div class="doc-desc">Expo web export fix, cumulative validation results across all phases, deployment architecture (Render + Supabase), actual deployment status, and remaining steps.</div>
+        <a class="doc-link" href="05-phase12-deployment-report.html" target="_blank">Open document →</a>
+      </div>
+    </li>
+  </ul>
+
+  <div class="instructions">
+    <strong>How to save each document as a PDF</strong>
+    <ol>
+      <li>Click "Open document →" to open the file in your browser.</li>
+      <li>Press <strong>Ctrl + P</strong> (Windows) or <strong>Cmd + P</strong> (Mac).</li>
+      <li>Set Destination to <strong>Save as PDF</strong>.</li>
+      <li>Set paper size to <strong>A4</strong>, margins to <strong>Default</strong>.</li>
+      <li>Enable <strong>Background graphics</strong> to preserve table colours.</li>
+      <li>Click <strong>Save</strong> and name the file to match the document number.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

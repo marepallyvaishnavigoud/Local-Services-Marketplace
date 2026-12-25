@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local Services Marketplace — Project Overview</title>
+<style>
+  /* ── Screen styles ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  /* Cover */
+  .cover {
+    text-align: center;
+    padding: 80px 0 60px;
+    border-bottom: 3px solid #1a56db;
+    margin-bottom: 48px;
+  }
+  .cover .doc-number { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; margin-bottom: 12px; }
+  .cover h1 { font-size: 28px; font-weight: 700; color: #1a56db; margin-bottom: 8px; }
+  .cover h2 { font-size: 16px; font-weight: 400; color: #374151; margin-bottom: 32px; }
+  .cover .meta { font-size: 12px; color: #6b7280; line-height: 2; }
+  .cover .meta strong { color: #374151; }
+  /* Headings */
+  h3 { font-size: 15px; font-weight: 700; color: #1a56db; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #dbeafe; }
+  h4 { font-size: 13px; font-weight: 700; color: #374151; margin: 20px 0 6px; }
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 8px 0 12px 22px; }
+  li { margin-bottom: 4px; }
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 12px; }
+  th { background: #1a56db; color: #fff; padding: 7px 10px; text-align: left; font-weight: 600; }
+  td { padding: 6px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  /* Code */
+  pre { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 4px; padding: 12px 14px; font-size: 11.5px; font-family: 'Consolas', 'Courier New', monospace; overflow-x: auto; margin: 10px 0 16px; white-space: pre-wrap; word-break: break-all; }
+  code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+  /* Callout */
+  .callout { background: #eff6ff; border-left: 4px solid #1a56db; padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  /* Footer */
+  .footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #9ca3af; text-align: center; }
+  /* ── Print styles ── */
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 11px; }
+    .cover { padding: 40px 0 30px; }
+    h3 { page-break-after: avoid; }
+    table, pre { page-break-inside: avoid; }
+    .no-break { page-break-inside: avoid; }
+    @page { margin: 18mm 16mm; }
+    @page :first { margin-top: 10mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="doc-number">Document 1 of 5</div>
+  <h1>Local Services Marketplace</h1>
+  <h2>Project Overview</h2>
+  <div class="meta">
+    <strong>Author:</strong> Vaishnavi<br>
+    <strong>GitHub:</strong> github.com/marepallyvaishnavigoud<br>
+    <strong>Repository:</strong> github.com/marepallyvaishnavigoud/Local-Services-Marketplace<br>
+    <strong>Date:</strong> 2026-12-26
+  </div>
+</div>
+
+<h3>1. Problem Statement</h3>
+<p>Finding and coordinating local services is fragmented across phone calls, social media, and word of mouth. There is no shared platform where customers can discover vetted local providers, track the progress of a job, and leave a verified review.</p>
+<p>This project provides that shared place: a mobile-first marketplace where customers and providers interact through a single, secure API. All business logic, authorization, and data persistence are owned by the backend; the mobile client calls the real API and does not use mock data.</p>
+
+<h3>2. Project Objectives</h3>
+<ul>
+  <li>Provide role-based registration and JWT-authenticated access for customers and service providers.</li>
+  <li>Allow customers to discover providers by category, location, price, and availability.</li>
+  <li>Allow customers to create, track, and cancel service requests.</li>
+  <li>Allow providers to manage their business profile, service categories, pricing, and availability.</li>
+  <li>Allow providers to accept, reject, and progress requests through a defined status workflow.</li>
+  <li>Record a full status history for every request transition.</li>
+  <li>Allow customers to review completed work and expose provider rating summaries.</li>
+  <li>Secure all data with parameterized SQL, Zod validation, verified TLS, and ownership checks.</li>
+</ul>
+
+<h3>3. Customer Features</h3>
+<ul>
+  <li>Register and log in with a customer account.</li>
+  <li>Browse service categories (eight seeded categories).</li>
+  <li>Search and filter providers by business name, category, location, price range, and availability.</li>
+  <li>View a provider's full profile, categories, service areas, indicative price, and rating summary.</li>
+  <li>Create a service request with a description, address, date, preferred time, and notes.</li>
+  <li>Track request status and view the full status history.</li>
+  <li>Cancel a pending request.</li>
+  <li>Review a completed request with a 1–5 star rating and optional comment.</li>
+  <li>View all reviews for a provider.</li>
+</ul>
+
+<h3>4. Service Provider Features</h3>
+<ul>
+  <li>Register and log in with a provider account.</li>
+  <li>Create and update a business profile: name, description, service areas, indicative price, and availability.</li>
+  <li>Select service categories from the shared category list.</li>
+  <li>Toggle availability on or off.</li>
+  <li>View a dashboard with profile details and request counts by status.</li>
+  <li>List and filter incoming service requests by status, category, and date.</li>
+  <li>Accept or reject pending requests with an optional rejection reason.</li>
+  <li>Advance accepted requests through <code>in_progress</code> to <code>completed</code>.</li>
+  <li>View customer contact details for assigned requests.</li>
+  <li>View ratings and reviews for their own profile.</li>
+</ul>
+
+<h3>5. Technology Stack</h3>
+<table>
+  <tr><th>Layer</th><th>Technology</th></tr>
+  <tr><td>Mobile</td><td>JavaScript/JSX, React Native 0.88, Expo SDK 58, Expo Router, Axios, Expo SecureStore</td></tr>
+  <tr><td>Backend</td><td>JavaScript, Node.js, Express 5, Zod validation, JWT (jsonwebtoken), bcrypt (bcryptjs)</td></tr>
+  <tr><td>Database</td><td>PostgreSQL; Supabase is the configured provider</td></tr>
+  <tr><td>DB client</td><td>pg (node-postgres) with strict TLS certificate verification</td></tr>
+  <tr><td>Security</td><td>helmet, cors, parameterized SQL, role middleware, ownership checks</td></tr>
+  <tr><td>Dev tooling</td><td>nodemon, Expo CLI, ESLint (eslint-config-expo), TypeScript (tooling only)</td></tr>
+</table>
+
+<h3>6. System Architecture</h3>
+<div class="callout">
+  The backend owns all authorization, validation, persistence, status transitions, and review eligibility. The mobile client calls the real API; it does not use mock data.
+</div>
+
+<pre>
+Customer screens  ──┐
+                    ├──  JSON + JWT  ──►  Express API
+Provider screens  ──┘                         │
+                                              ▼
+                                   JWT and role middleware
+                                              │
+                                              ▼
+                                   Controllers and services
+                                              │
+                              Parameterized SQL over verified TLS
+                                              │
+                                              ▼
+                                   PostgreSQL / Supabase
+
+Expo SecureStore  ──►  Customer screens
+Expo SecureStore  ──►  Provider screens
+</pre>
+
+<h4>Key architectural decisions</h4>
+<ul>
+  <li>PostgreSQL TLS is verified against the public Supabase CA certificate (<code>backend/certs/prod-ca-2021.crt</code>).</li>
+  <li>CORS is configured via <code>CLIENT_ORIGIN</code>; native mobile requests without an <code>Origin</code> header are always accepted.</li>
+  <li>Role and user ID come from the verified JWT payload, never from request body fields.</li>
+  <li>All request bodies are validated with Zod before reaching the database layer.</li>
+</ul>
+
+<h3>7. Project Folder Structure</h3>
+<pre>
+LocalServicesMarketplace/
+├── backend/
+│   ├── certs/                  Public Supabase CA for strict TLS verification
+│   ├── database/
+│   │   ├── migrations/         Incremental schema migrations (002–004)
+│   │   ├── schema.sql          Full database schema
+│   │   └── seed.sql            Eight service categories seed
+│   ├── scripts/                Database-backed regression suites
+│   └── src/
+│       ├── config/db.js        PostgreSQL pool with verified TLS
+│       ├── controllers/        Route handler functions
+│       ├── middleware/         JWT auth, role, and error middleware
+│       ├── routes/             Express route definitions
+│       ├── services/           Business logic and SQL queries
+│       ├── validators/         Zod request schemas
+│       ├── app.js              Express app setup and route mounting
+│       └── server.js           HTTP server entry point
+├── mobile/
+│   ├── assets/                 App icons and images
+│   └── src/
+│       ├── api/                Axios client and API service functions
+│       ├── app/                Expo Router screens (auth, customer, provider)
+│       └── auth/               JWT persistence via Expo SecureStore
+├── docs/
+│   └── API.md                  Route inventory and authorization reference
+├── PHASE10_E2E_REPORT.md
+├── PHASE11_SECURITY_REPORT.md
+├── PHASE12_WEB_FIX_REPORT.md
+└── README.md
+</pre>
+
+<h3>8. Installation and Setup</h3>
+
+<h4>Prerequisites</h4>
+<ul>
+  <li>Node.js 18 or later</li>
+  <li>A PostgreSQL database (Supabase free tier recommended)</li>
+  <li>Expo CLI for mobile development</li>
+</ul>
+
+<h4>Clone the repository</h4>
+<pre>git clone https://github.com/marepallyvaishnavigoud/Local-Services-Marketplace.git
+cd Local-Services-Marketplace</pre>
+
+<h4>Backend setup</h4>
+<pre>cd backend
+npm install
+cp .env.example .env   # fill in DATABASE_URL, JWT_SECRET, NODE_ENV</pre>
+
+<table>
+  <tr><th>Variable</th><th>Required</th><th>Description</th></tr>
+  <tr><td><code>DATABASE_URL</code></td><td>Yes</td><td>PostgreSQL connection URI from Supabase</td></tr>
+  <tr><td><code>JWT_SECRET</code></td><td>Yes</td><td>Random secret, minimum 32 characters</td></tr>
+  <tr><td><code>NODE_ENV</code></td><td>Yes</td><td><code>development</code> or <code>production</code></td></tr>
+  <tr><td><code>PORT</code></td><td>No</td><td>API port (default 5000)</td></tr>
+  <tr><td><code>CLIENT_ORIGIN</code></td><td>Production</td><td>Comma-separated allowed browser origins</td></tr>
+  <tr><td><code>JWT_EXPIRES_IN</code></td><td>No</td><td>Token lifetime (default 1d)</td></tr>
+  <tr><td><code>DATABASE_SSL_CA_CERT_PATH</code></td><td>No</td><td>Path to CA cert (default certs/prod-ca-2021.crt)</td></tr>
+</table>
+
+<h4>Database setup</h4>
+<pre>-- Run once in Supabase SQL Editor or psql
+\i backend/database/schema.sql   -- creates all tables and indexes
+\i backend/database/seed.sql     -- inserts eight service categories</pre>
+
+<h4>Start the backend</h4>
+<pre>npm run dev    # development with auto-reload
+npm start      # production start</pre>
+
+<h4>Health checks</h4>
+<pre>GET /api/health      → API status
+GET /api/health/db   → PostgreSQL connectivity</pre>
+
+<h4>Mobile setup</h4>
+<pre>cd mobile
+npm install
+cp .env.example .env   # set EXPO_PUBLIC_API_URL
+
+npm start              # Expo dev server
+npm run android        # Android emulator
+npm run web            # Web browser</pre>
+
+<div class="footer">
+  Local Services Marketplace &nbsp;·&nbsp; Document 1 of 5: Project Overview &nbsp;·&nbsp; Author: Vaishnavi &nbsp;·&nbsp; 2026-12-26
+</div>
+</body>
+</html>

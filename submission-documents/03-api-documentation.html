@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local Services Marketplace — API Documentation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .cover {
+    text-align: center;
+    padding: 80px 0 60px;
+    border-bottom: 3px solid #7c3aed;
+    margin-bottom: 48px;
+  }
+  .cover .doc-number { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; margin-bottom: 12px; }
+  .cover h1 { font-size: 28px; font-weight: 700; color: #7c3aed; margin-bottom: 8px; }
+  .cover h2 { font-size: 16px; font-weight: 400; color: #374151; margin-bottom: 32px; }
+  .cover .meta { font-size: 12px; color: #6b7280; line-height: 2; }
+  .cover .meta strong { color: #374151; }
+  h3 { font-size: 15px; font-weight: 700; color: #7c3aed; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #ede9fe; }
+  h4 { font-size: 13px; font-weight: 700; color: #374151; margin: 20px 0 6px; }
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 8px 0 12px 22px; }
+  li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 12px; }
+  th { background: #7c3aed; color: #fff; padding: 7px 10px; text-align: left; font-weight: 600; }
+  td { padding: 6px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  pre { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 4px; padding: 12px 14px; font-size: 11.5px; font-family: 'Consolas', 'Courier New', monospace; overflow-x: auto; margin: 10px 0 16px; white-space: pre-wrap; word-break: break-all; }
+  code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+  .method { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; font-family: monospace; margin-right: 4px; }
+  .get    { background: #d1fae5; color: #065f46; }
+  .post   { background: #dbeafe; color: #1e40af; }
+  .put    { background: #fef3c7; color: #92400e; }
+  .patch  { background: #ede9fe; color: #5b21b6; }
+  .delete { background: #fee2e2; color: #991b1b; }
+  .auth-badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+  .public   { background: #f3f4f6; color: #374151; }
+  .customer { background: #dbeafe; color: #1e40af; }
+  .provider { background: #d1fae5; color: #065f46; }
+  .both     { background: #ede9fe; color: #5b21b6; }
+  .callout { background: #f5f3ff; border-left: 4px solid #7c3aed; padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #9ca3af; text-align: center; }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 11px; }
+    .cover { padding: 40px 0 30px; }
+    h3 { page-break-after: avoid; }
+    table, pre { page-break-inside: avoid; }
+    @page { margin: 18mm 16mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="doc-number">Document 3 of 5</div>
+  <h1>Local Services Marketplace</h1>
+  <h2>API Documentation</h2>
+  <div class="meta">
+    <strong>Author:</strong> Vaishnavi<br>
+    <strong>Base URL (local):</strong> http://localhost:5000/api<br>
+    <strong>Base URL (deployed):</strong> https://&lt;your-render-app&gt;.onrender.com/api<br>
+    <strong>Date:</strong> 2026-12-26
+  </div>
+</div>
+
+<h3>1. Overview</h3>
+<p>All routes are prefixed with <code>/api</code>. The API returns JSON for all responses. Request bodies must be <code>application/json</code>. All protected endpoints require <code>Authorization: Bearer &lt;jwt&gt;</code>. Role middleware enforces customer/provider separation; a valid token with the wrong role returns <code>403</code>.</p>
+
+<table>
+  <tr><th>HTTP status</th><th>Meaning</th></tr>
+  <tr><td>200</td><td>Success</td></tr>
+  <tr><td>201</td><td>Resource created</td></tr>
+  <tr><td>400</td><td>Validation error — invalid request body</td></tr>
+  <tr><td>401</td><td>Missing, invalid, or expired JWT</td></tr>
+  <tr><td>403</td><td>Valid JWT but wrong role</td></tr>
+  <tr><td>404</td><td>Resource not found or not owned by caller</td></tr>
+  <tr><td>409</td><td>Conflict — duplicate email, invalid status transition, etc.</td></tr>
+  <tr><td>503</td><td>Database unavailable</td></tr>
+</table>
+
+<h3>2. Health</h3>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+  <tr>
+    <td><span class="method get">GET</span></td>
+    <td><code>/api/health</code></td>
+    <td><span class="auth-badge public">Public</span></td>
+    <td>API liveness check</td>
+  </tr>
+  <tr>
+    <td><span class="method get">GET</span></td>
+    <td><code>/api/health/db</code></td>
+    <td><span class="auth-badge public">Public</span></td>
+    <td>PostgreSQL connectivity check — never returns credentials</td>
+  </tr>
+</table>
+
+<h4>GET /api/health — response</h4>
+<pre>{ "success": true, "message": "Local Services Marketplace API is running" }</pre>
+
+<h4>GET /api/health/db — response (healthy)</h4>
+<pre>{ "success": true, "message": "PostgreSQL connection is healthy", "databaseTime": "2026-12-26T10:00:00.000Z" }</pre>
+
+<h3>3. Authentication</h3>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+  <tr><td><span class="method post">POST</span></td><td><code>/api/auth/register</code></td><td><span class="auth-badge public">Public</span></td><td>Register a customer or provider account</td></tr>
+  <tr><td><span class="method post">POST</span></td><td><code>/api/auth/login</code></td><td><span class="auth-badge public">Public</span></td><td>Log in; returns JWT and safe user object</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/auth/me</code></td><td><span class="auth-badge both">Customer or Provider</span></td><td>Return the authenticated user's account</td></tr>
+  <tr><td><span class="method post">POST</span></td><td><code>/api/auth/logout</code></td><td><span class="auth-badge both">Customer or Provider</span></td><td>Client-side token discard (JWT is stateless)</td></tr>
+</table>
+
+<h4>POST /api/auth/register — request body</h4>
+<pre>{
+  "name": "Asha Kumar",
+  "email": "asha@example.com",
+  "password": "minimum-8-characters",
+  "role": "customer"
+}</pre>
+<p>Role must be <code>customer</code> or <code>provider</code>. Email is trimmed and lowercased. Password must be 8–72 characters. Provider registration creates a default provider profile in the same transaction. Returns HTTP 201.</p>
+
+<h4>POST /api/auth/login — request body</h4>
+<pre>{ "email": "asha@example.com", "password": "minimum-8-characters" }</pre>
+
+<h4>Login — response</h4>
+<pre>{
+  "success": true,
+  "token": "&lt;jwt&gt;",
+  "user": {
+    "id": "&lt;user-uuid&gt;",
+    "name": "Asha Kumar",
+    "email": "asha@example.com",
+    "role": "customer",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+}</pre>
+<p>Password hashes are never returned. Incorrect credentials return the same generic 401 message.</p>
+
+<h3>4. Customer — Discovery</h3>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/customer/categories</code></td><td><span class="auth-badge customer">Customer</span></td><td>List all service categories</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/customer/providers</code></td><td><span class="auth-badge customer">Customer</span></td><td>Search and filter providers</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/customer/providers/:providerId</code></td><td><span class="auth-badge customer">Customer</span></td><td>View one provider's full profile</td></tr>
+</table>
+
+<h4>GET /api/customer/providers — query parameters</h4>
+<table>
+  <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+  <tr><td><code>search</code></td><td>string</td><td>Business name substring match</td></tr>
+  <tr><td><code>category_id</code></td><td>UUID</td><td>Filter by category</td></tr>
+  <tr><td><code>location</code></td><td>string</td><td>Case-insensitive exact service-area match</td></tr>
+  <tr><td><code>min_price</code></td><td>number</td><td>Minimum indicative price</td></tr>
+  <tr><td><code>max_price</code></td><td>number</td><td>Maximum indicative price</td></tr>
+  <tr><td><code>availability</code></td><td>string</td><td><code>available</code> (default), <code>unavailable</code>, or <code>all</code></td></tr>
+  <tr><td><code>page</code></td><td>integer</td><td>Page number (default 1)</td></tr>
+  <tr><td><code>limit</code></td><td>integer</td><td>Results per page (default 20, max 50)</td></tr>
+</table>
+
+<h4>Provider search — response</h4>
+<pre>{
+  "success": true,
+  "providers": [{
+    "provider_id": "&lt;uuid&gt;",
+    "business_name": "Hyderabad Home Experts",
+    "description": "Home repairs and maintenance.",
+    "categories": [{ "id": "&lt;uuid&gt;", "name": "Plumbing", "description": "..." }],
+    "service_areas": ["Hyderabad", "Secunderabad"],
+    "indicative_price": 450.50,
+    "is_available": true
+  }],
+  "pagination": { "page": 1, "limit": 20, "total": 1, "total_pages": 1 }
+}</pre>
+
+<h3>5. Customer — Service Requests</h3>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+  <tr><td><span class="method post">POST</span></td><td><code>/api/requests</code></td><td><span class="auth-badge customer">Customer</span></td><td>Create a service request</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/requests/my-requests</code></td><td><span class="auth-badge customer">Customer</span></td><td>List own requests (paginated)</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/requests/:requestId</code></td><td><span class="auth-badge customer">Customer</span></td><td>Get own request detail with status history</td></tr>
+  <tr><td><span class="method delete">DELETE</span></td><td><code>/api/requests/:requestId</code></td><td><span class="auth-badge customer">Customer</span></td><td>Cancel a pending request</td></tr>
+</table>
+
+<h4>POST /api/requests — request body</h4>
+<pre>{
+  "provider_id": "&lt;provider-uuid&gt;",
+  "category_id": "&lt;category-uuid&gt;",
+  "description": "Please repair a leaking kitchen tap.",
+  "service_address": "12 Example Road, Hyderabad",
+  "requested_date": "2027-01-15",
+  "preferred_time": "10:30",
+  "additional_notes": "Please call on arrival."
+}</pre>
+<p>The provider must be available, offer the category, have a complete profile, and serve an area whose name appears in <code>service_address</code>. <code>requested_date</code> must not be in the past. Returns HTTP 201 with status <code>pending</code> and an initial <code>status_history</code> row.</p>
+
+<h3>6. Provider — Profile Management</h3>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+  <tr><td><span class="method post">POST</span></td><td><code>/api/provider/profile</code></td><td><span class="auth-badge provider">Provider</span></td><td>Create or complete own business profile</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/provider/profile</code></td><td><span class="auth-badge provider">Provider</span></td><td>Read own profile</td></tr>
+  <tr><td><span class="method put">PUT</span></td><td><code>/api/provider/profile</code></td><td><span class="auth-badge provider">Provider</span></td><td>Update own profile fields</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/provider/categories</code></td><td><span class="auth-badge provider">Provider</span></td><td>List available categories and own selection</td></tr>
+  <tr><td><span class="method put">PUT</span></td><td><code>/api/provider/categories</code></td><td><span class="auth-badge provider">Provider</span></td><td>Replace selected categories</td></tr>
+  <tr><td><span class="method put">PUT</span></td><td><code>/api/provider/availability</code></td><td><span class="auth-badge provider">Provider</span></td><td>Set availability on or off</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/provider/dashboard</code></td><td><span class="auth-badge provider">Provider</span></td><td>Profile and request counts by status</td></tr>
+</table>
+
+<h4>PUT /api/provider/availability — request body</h4>
+<pre>{ "is_available": true }</pre>
+
+<h4>PUT /api/provider/categories — request body</h4>
+<pre>{ "category_ids": ["&lt;uuid-1&gt;", "&lt;uuid-2&gt;"] }</pre>
+
+<h3>7. Provider — Request Management</h3>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/provider/requests</code></td><td><span class="auth-badge provider">Provider</span></td><td>List assigned requests (filterable, paginated)</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/provider/requests/:requestId</code></td><td><span class="auth-badge provider">Provider</span></td><td>Get one assigned request with customer contact</td></tr>
+  <tr><td><span class="method patch">PATCH</span></td><td><code>/api/provider/requests/:requestId/accept</code></td><td><span class="auth-badge provider">Provider</span></td><td>Accept a pending request</td></tr>
+  <tr><td><span class="method patch">PATCH</span></td><td><code>/api/provider/requests/:requestId/reject</code></td><td><span class="auth-badge provider">Provider</span></td><td>Reject a pending request</td></tr>
+  <tr><td><span class="method patch">PATCH</span></td><td><code>/api/provider/requests/:requestId/status</code></td><td><span class="auth-badge provider">Provider</span></td><td>Advance status: accepted → in_progress → completed</td></tr>
+</table>
+
+<h4>PATCH /reject — optional request body</h4>
+<pre>{ "reason": "Outside the service area" }</pre>
+
+<h4>PATCH /status — request body</h4>
+<pre>{ "status": "in_progress" }</pre>
+
+<h4>Status update — response</h4>
+<pre>{
+  "success": true,
+  "request": {
+    "id": "&lt;request-uuid&gt;",
+    "status": "rejected",
+    "customer": { "id": "&lt;uuid&gt;", "name": "Customer Name", "email": "customer@example.com" },
+    "status_history": [
+      { "old_status": "pending", "new_status": "rejected",
+        "reason": "Outside the service area", "changed_at": "2026-12-26T10:00:00.000Z" }
+    ]
+  }
+}</pre>
+
+<h3>8. Reviews and Ratings</h3>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+  <tr><td><span class="method post">POST</span></td><td><code>/api/reviews</code></td><td><span class="auth-badge customer">Customer</span></td><td>Submit a review for a completed request</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/reviews/provider/:providerId</code></td><td><span class="auth-badge both">Customer or Provider</span></td><td>List paginated reviews for a provider</td></tr>
+  <tr><td><span class="method get">GET</span></td><td><code>/api/reviews/provider/:providerId/summary</code></td><td><span class="auth-badge both">Customer or Provider</span></td><td>Average rating and distribution</td></tr>
+</table>
+
+<h4>POST /api/reviews — request body</h4>
+<pre>{
+  "requestId": "&lt;completed-request-uuid&gt;",
+  "rating": 5,
+  "comment": "Excellent service."
+}</pre>
+<p>Rating must be an integer between 1 and 5. The request must be completed and owned by the authenticated customer. A unique database constraint enforces one review per request. Providers cannot submit reviews.</p>
+
+<h3>9. Authentication and Security Notes</h3>
+<div class="callout">
+  <strong>JWT:</strong> Tokens are signed with HS256. Role and user ID come from the verified token payload, never from request body fields. Tokens are stateless; <code>POST /api/auth/logout</code> instructs the client to discard the token but does not revoke it server-side.
+</div>
+<ul>
+  <li>All request bodies are validated with Zod before reaching the database.</li>
+  <li>All SQL queries use parameterized statements — no string interpolation.</li>
+  <li>Ownership checks ensure customers can only access their own requests and providers can only access requests assigned to them.</li>
+  <li>Password hashes, database credentials, and internal stack traces are never returned in API responses.</li>
+  <li>HTTP security headers are applied via <code>helmet</code>.</li>
+</ul>
+
+<div class="footer">
+  Local Services Marketplace &nbsp;·&nbsp; Document 3 of 5: API Documentation &nbsp;·&nbsp; Author: Vaishnavi &nbsp;·&nbsp; 2026-12-26
+</div>
+</body>
+</html>

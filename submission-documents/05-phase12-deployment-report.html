@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local Services Marketplace — Phase 12 and Deployment Report</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .cover {
+    text-align: center;
+    padding: 80px 0 60px;
+    border-bottom: 3px solid #0e7490;
+    margin-bottom: 48px;
+  }
+  .cover .doc-number { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; margin-bottom: 12px; }
+  .cover h1 { font-size: 28px; font-weight: 700; color: #0e7490; margin-bottom: 8px; }
+  .cover h2 { font-size: 16px; font-weight: 400; color: #374151; margin-bottom: 32px; }
+  .cover .meta { font-size: 12px; color: #6b7280; line-height: 2; }
+  .cover .meta strong { color: #374151; }
+  h3 { font-size: 15px; font-weight: 700; color: #0e7490; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #cffafe; }
+  h4 { font-size: 13px; font-weight: 700; color: #374151; margin: 20px 0 6px; }
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 8px 0 12px 22px; }
+  li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 12px; }
+  th { background: #0e7490; color: #fff; padding: 7px 10px; text-align: left; font-weight: 600; }
+  td { padding: 6px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  pre { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 4px; padding: 12px 14px; font-size: 11.5px; font-family: 'Consolas', 'Courier New', monospace; overflow-x: auto; margin: 10px 0 16px; white-space: pre-wrap; word-break: break-all; }
+  code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+  .pass  { color: #065f46; font-weight: 700; }
+  .fail  { color: #991b1b; font-weight: 700; }
+  .warn  { color: #92400e; font-weight: 700; }
+  .pending { color: #1e40af; font-weight: 700; }
+  .callout-ok   { background: #ecfdf5; border-left: 4px solid #065f46; padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .callout-warn { background: #fffbeb; border-left: 4px solid #b45309; padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .callout-info { background: #ecfeff; border-left: 4px solid #0e7490; padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #9ca3af; text-align: center; }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 11px; }
+    .cover { padding: 40px 0 30px; }
+    h3 { page-break-after: avoid; }
+    table, pre { page-break-inside: avoid; }
+    @page { margin: 18mm 16mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="doc-number">Document 5 of 5</div>
+  <h1>Local Services Marketplace</h1>
+  <h2>Phase 12 and Deployment Report</h2>
+  <div class="meta">
+    <strong>Author:</strong> Vaishnavi<br>
+    <strong>Sources:</strong> PHASE12_WEB_FIX_REPORT.md, DEPLOYMENT_GUIDE.md, FINAL_GITHUB_AND_DEPLOYMENT_READINESS_REPORT.md<br>
+    <strong>Date:</strong> 2026-12-26
+  </div>
+</div>
+
+<h3>1. Phase 12 — Expo Web Export Fix</h3>
+
+<h4>Root cause</h4>
+<p><code>mobile/src/app/_layout.js</code> imports <code>Loading</code> from <code>mobile/src/components/ui.js</code>. In <code>ui.js</code>, <code>export const uiStyles = s</code> appeared before <code>const s = StyleSheet.create(...)</code>. ES module bindings do not make a <code>const</code> available before its initializer runs, so evaluating the module accessed <code>s</code> in its temporal dead zone. This produced:</p>
+<pre>ReferenceError: Cannot access 's' before initialization</pre>
+<p>during Expo Router server rendering (web SSR export). The Android bundle export was unaffected because Metro's CommonJS bundling evaluates modules differently from the SSR path.</p>
+
+<h4>Fix applied</h4>
+<p>In <code>mobile/src/components/ui.js</code>: moved <code>export const uiStyles = s</code> below the <code>StyleSheet.create(...)</code> initialization. UI style values and exports are unchanged; the module now initializes <code>s</code> before reading it.</p>
+<p>No route, screen, navigation, API, authentication, SecureStore, Expo SDK, backend, TLS configuration, or database schema changes were made.</p>
+
+<h4>Import chain inspection</h4>
+<p>The import path was verified to contain no circular dependency: <code>_layout.js</code> → session module → API services → API client → React Native/safe-area modules. None of these imports point back to the layout or shared UI module.</p>
+
+<h3>2. Phase 12 — Validation Results</h3>
+<table>
+  <tr><th>Check</th><th>Command</th><th>Result</th></tr>
+  <tr><td>Expo lint</td><td><code>npm run lint</code></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Android bundle export</td><td><code>npx expo export --platform android</code></td><td><span class="pass">PASS</span> — 1,336 modules, 3.1 MB HBC bundle</td></tr>
+  <tr><td>Web bundle export (SSR)</td><td><code>npx expo export --platform web --no-minify</code></td><td><span class="pass">PASS</span> — prior temporal-dead-zone error did not recur; 27 web bundles exported</td></tr>
+  <tr><td>Explicit JS typecheck</td><td><code>npx tsc --noEmit --allowJs --checkJs --skipLibCheck</code></td><td><span class="warn">269 diagnostics</span> — pre-existing; ui.js initialization diagnostic is gone; remaining issues are untyped API/context data and component prop inference</td></tr>
+  <tr><td>Authentication suite</td><td><code>npm run test:auth</code></td><td><span class="pass">PASS — 13 checks</span></td></tr>
+  <tr><td>Provider suite</td><td><code>npm run test:provider</code></td><td><span class="pass">PASS — 10 checks</span></td></tr>
+  <tr><td>Customer suite</td><td><code>npm run test:customer</code></td><td><span class="pass">PASS — 20 checks</span></td></tr>
+  <tr><td>Tracking suite</td><td><code>npm run test:tracking</code></td><td><span class="pass">PASS — 16 checks</span></td></tr>
+  <tr><td>Reviews suite</td><td><code>npm run test:reviews</code></td><td><span class="pass">PASS — 18 checks</span></td></tr>
+  <tr><td><strong>Backend total</strong></td><td></td><td><span class="pass">PASS — 77 checks</span></td></tr>
+</table>
+
+<div class="callout-warn">
+  Bundle export validates compilation and route server rendering. It does not replace interactive browser or Android device testing. No manual UI workflow testing was performed in Phase 12.
+</div>
+
+<h3>3. Cumulative Test Summary (All Phases)</h3>
+<table>
+  <tr><th>Suite</th><th>Checks</th><th>Phase 10</th><th>Phase 11</th><th>Phase 12</th></tr>
+  <tr><td>Authentication</td><td>13</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Provider management</td><td>10</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Customer and requests</td><td>20</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Request tracking</td><td>16</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Reviews and ratings</td><td>18</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Expo lint</td><td>—</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Android bundle export</td><td>—</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Web SSR export</td><td>—</td><td><span class="fail">FAIL</span></td><td><span class="fail">FAIL</span></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>PostgreSQL strict TLS</td><td>—</td><td><span class="fail">FAIL</span></td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Explicit JS typecheck</td><td>—</td><td><span class="pass">PASS*</span></td><td><span class="fail">FAIL</span></td><td><span class="warn">269 diag.</span></td></tr>
+  <tr><td>Interactive mobile UI</td><td>—</td><td><span class="warn">NOT VERIFIED</span></td><td><span class="warn">NOT VERIFIED</span></td><td><span class="warn">NOT VERIFIED</span></td></tr>
+</table>
+<p style="font-size:11px;color:#6b7280;">* Phase 10 typecheck used <code>npx @expo/agent-cli typecheck</code> which does not check JavaScript files; Phase 11 used explicit <code>--checkJs</code> which revealed existing diagnostics.</p>
+
+<h3>4. Deployment Architecture</h3>
+<table>
+  <tr><th>Component</th><th>Platform</th><th>Tier</th></tr>
+  <tr><td>PostgreSQL database</td><td>Supabase</td><td>Free (500 MB, pauses after 1 week inactivity)</td></tr>
+  <tr><td>Backend API (Node.js/Express)</td><td>Render Web Service</td><td>Free (spins down after 15 min inactivity; 750 hrs/month)</td></tr>
+  <tr><td>Mobile app (React Native)</td><td>Expo Go / EAS Build</td><td>Free (limited EAS build minutes)</td></tr>
+</table>
+
+<h4>Backend deployment configuration</h4>
+<table>
+  <tr><th>Render setting</th><th>Value</th></tr>
+  <tr><td>Root directory</td><td><code>backend</code></td></tr>
+  <tr><td>Build command</td><td><code>npm install</code></td></tr>
+  <tr><td>Start command</td><td><code>npm start</code> → <code>node src/server.js</code></td></tr>
+  <tr><td>Runtime</td><td>Node.js</td></tr>
+</table>
+
+<h4>Required environment variables (backend)</h4>
+<table>
+  <tr><th>Variable</th><th>Required</th><th>Notes</th></tr>
+  <tr><td><code>DATABASE_URL</code></td><td>Yes</td><td>Supabase PostgreSQL connection URI — set in Render dashboard, not committed</td></tr>
+  <tr><td><code>JWT_SECRET</code></td><td>Yes</td><td>Minimum 32 characters — set in Render dashboard, not committed</td></tr>
+  <tr><td><code>NODE_ENV</code></td><td>Yes</td><td><code>production</code></td></tr>
+  <tr><td><code>CLIENT_ORIGIN</code></td><td>Production</td><td>Comma-separated allowed browser origins</td></tr>
+  <tr><td><code>DATABASE_SSL_CA_CERT_PATH</code></td><td>No</td><td>Default: <code>certs/prod-ca-2021.crt</code> (committed to repository)</td></tr>
+  <tr><td><code>PORT</code></td><td>No</td><td>Injected automatically by Render</td></tr>
+</table>
+
+<h4>Health check endpoints</h4>
+<pre>GET /api/health      → { "success": true, "message": "Local Services Marketplace API is running" }
+GET /api/health/db   → { "success": true, "message": "PostgreSQL connection is healthy", "databaseTime": "..." }</pre>
+<div class="callout-info">All routes are prefixed with <code>/api</code>. The correct deployed URL is <code>https://&lt;app&gt;.onrender.com/api/health</code>, not <code>/health</code>.</div>
+
+<h3>5. Actual Deployment Status</h3>
+<div class="callout-ok">
+  The backend has been deployed to Render. The <code>/api/health</code> endpoint is reachable and returns a successful response. The <code>/api/health/db</code> endpoint confirms PostgreSQL connectivity via Supabase with strict TLS verification.
+</div>
+
+<table>
+  <tr><th>Item</th><th>Status</th></tr>
+  <tr><td>Backend deployed to Render</td><td><span class="pass">Deployed</span></td></tr>
+  <tr><td>PostgreSQL (Supabase) connected</td><td><span class="pass">Connected — strict TLS verified</span></td></tr>
+  <tr><td>GET /api/health</td><td><span class="pass">Returns 200</span></td></tr>
+  <tr><td>GET /api/health/db</td><td><span class="pass">Returns 200</span></td></tr>
+  <tr><td>Android APK (EAS build)</td><td><span class="pending">Not yet built</span> — eas.json not yet created</td></tr>
+  <tr><td>Mobile app.json slug/package</td><td><span class="warn">Needs update</span> — slug is "mobile"; update before app store submission</td></tr>
+  <tr><td>Screenshots</td><td><span class="pending">Not yet captured</span> — screenshots/ directory is empty</td></tr>
+  <tr><td>Interactive mobile UI testing</td><td><span class="warn">Not yet verified</span></td></tr>
+</table>
+
+<h3>6. Remaining Steps Before Full Production</h3>
+<ol>
+  <li>Update <code>mobile/app.json</code>: change <code>slug</code> from <code>"mobile"</code> to a unique identifier; add <code>android.package</code>.</li>
+  <li>Run <code>eas build:configure</code> in <code>mobile/</code> to create <code>eas.json</code>.</li>
+  <li>Set <code>EXPO_PUBLIC_API_URL</code> to the deployed Render URL in mobile <code>.env</code> or as an EAS secret.</li>
+  <li>Run <code>eas build --platform android --profile production</code> to produce a distributable APK.</li>
+  <li>Capture the 12 required screenshots listed in <code>screenshots/SCREENSHOTS.md</code>.</li>
+  <li>Perform interactive mobile UI testing against the deployed backend.</li>
+</ol>
+
+<h3>7. Common Deployment Errors</h3>
+<table>
+  <tr><th>Error</th><th>Cause</th><th>Fix</th></tr>
+  <tr><td>Route not found: GET /health</td><td>Missing /api prefix</td><td>Use <code>/api/health</code></td></tr>
+  <tr><td>ECONNREFUSED on /api/health/db</td><td>DATABASE_URL not set</td><td>Check Render environment variables</td></tr>
+  <tr><td>certificate verify failed</td><td>Wrong CA path</td><td>Ensure DATABASE_SSL_CA_CERT_PATH=certs/prod-ca-2021.crt</td></tr>
+  <tr><td>503 on first request</td><td>Render free tier spin-down</td><td>Wait ~30 seconds or upgrade to paid instance</td></tr>
+  <tr><td>CORS error in browser</td><td>CLIENT_ORIGIN not set</td><td>Add browser origin to CLIENT_ORIGIN on Render</td></tr>
+  <tr><td>Supabase connection timeout</td><td>Project paused</td><td>Restore from Supabase dashboard</td></tr>
+</table>
+
+<div class="footer">
+  Local Services Marketplace &nbsp;·&nbsp; Document 5 of 5: Phase 12 and Deployment Report &nbsp;·&nbsp; Author: Vaishnavi &nbsp;·&nbsp; 2026-12-26
+</div>
+</body>
+</html>

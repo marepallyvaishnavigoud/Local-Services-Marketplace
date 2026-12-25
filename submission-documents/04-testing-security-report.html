@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Local Services Marketplace — Testing and Security Report</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+  .cover {
+    text-align: center;
+    padding: 80px 0 60px;
+    border-bottom: 3px solid #b45309;
+    margin-bottom: 48px;
+  }
+  .cover .doc-number { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; margin-bottom: 12px; }
+  .cover h1 { font-size: 28px; font-weight: 700; color: #b45309; margin-bottom: 8px; }
+  .cover h2 { font-size: 16px; font-weight: 400; color: #374151; margin-bottom: 32px; }
+  .cover .meta { font-size: 12px; color: #6b7280; line-height: 2; }
+  .cover .meta strong { color: #374151; }
+  h3 { font-size: 15px; font-weight: 700; color: #b45309; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #fef3c7; }
+  h4 { font-size: 13px; font-weight: 700; color: #374151; margin: 20px 0 6px; }
+  p { margin-bottom: 10px; }
+  ul, ol { margin: 8px 0 12px 22px; }
+  li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 12px; }
+  th { background: #b45309; color: #fff; padding: 7px 10px; text-align: left; font-weight: 600; }
+  td { padding: 6px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  pre { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 4px; padding: 12px 14px; font-size: 11.5px; font-family: 'Consolas', 'Courier New', monospace; overflow-x: auto; margin: 10px 0 16px; white-space: pre-wrap; }
+  code { font-family: 'Consolas', 'Courier New', monospace; font-size: 11.5px; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+  .pass  { color: #065f46; font-weight: 700; }
+  .fail  { color: #991b1b; font-weight: 700; }
+  .warn  { color: #92400e; font-weight: 700; }
+  .callout-warn { background: #fffbeb; border-left: 4px solid #b45309; padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .callout-info { background: #eff6ff; border-left: 4px solid #1a56db; padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .callout-ok   { background: #ecfdf5; border-left: 4px solid #065f46; padding: 10px 14px; margin: 14px 0; border-radius: 0 4px 4px 0; font-size: 12px; }
+  .footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #9ca3af; text-align: center; }
+  @media print {
+    body { max-width: 100%; padding: 0; font-size: 11px; }
+    .cover { padding: 40px 0 30px; }
+    h3 { page-break-after: avoid; }
+    table, pre { page-break-inside: avoid; }
+    @page { margin: 18mm 16mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="doc-number">Document 4 of 5</div>
+  <h1>Local Services Marketplace</h1>
+  <h2>Testing and Security Report</h2>
+  <div class="meta">
+    <strong>Author:</strong> Vaishnavi<br>
+    <strong>Sources:</strong> PHASE10_E2E_REPORT.md, PHASE11_SECURITY_REPORT.md<br>
+    <strong>Date:</strong> 2026-12-26
+  </div>
+</div>
+
+<h3>1. Phase 10 — End-to-End Test Summary</h3>
+<div class="callout-info">
+  Phase 10 scope: backend API and database tests were executable and ran against PostgreSQL. Native interactive testing was not available — Expo Go opened its first-run developer menu instead of the app. Mobile workflow results are therefore not marked as passed.
+</div>
+
+<h4>Backend regression results</h4>
+<table>
+  <tr><th>Suite</th><th>Command</th><th>Checks</th><th>Result</th></tr>
+  <tr><td>Authentication</td><td><code>npm run test:auth</code></td><td>13</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Provider management</td><td><code>npm run test:provider</code></td><td>10</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Customer and requests</td><td><code>npm run test:customer</code></td><td>20</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Request tracking</td><td><code>npm run test:tracking</code></td><td>16</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Reviews and ratings</td><td><code>npm run test:reviews</code></td><td>18</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td><strong>Total</strong></td><td></td><td><strong>77</strong></td><td><span class="pass">ALL PASSED</span></td></tr>
+</table>
+
+<h4>Mobile and build checks (Phase 10)</h4>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Expo lint (<code>npx @expo/agent-cli lint</code>)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Expo typecheck (<code>npx @expo/agent-cli typecheck</code>)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Android bundle export (<code>npx expo export --platform android</code>)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>Expo Android smoke check</td><td><span class="warn">PARTIAL</span> — runtime attached, no errors; Expo Go first-run prompt blocked app-screen inspection</td></tr>
+  <tr><td>Backend dependency audit (<code>npm audit --omit=dev</code>)</td><td><span class="pass">PASS</span> — 0 vulnerabilities</td></tr>
+  <tr><td>Mobile dependency audit (<code>npm audit --omit=dev</code>)</td><td><span class="fail">FAIL</span> — 3 moderate minimatch advisories in Expo SDK 58 dependency chain</td></tr>
+  <tr><td>Web export (<code>npx expo export --platform web</code>)</td><td><span class="fail">FAIL</span> — ReferenceError: Cannot access 's' before initialization (fixed in Phase 12)</td></tr>
+  <tr><td>PostgreSQL strict TLS trial</td><td><span class="fail">FAIL</span> — SELF_SIGNED_CERT_IN_CHAIN (fixed in Phase 11)</td></tr>
+</table>
+
+<h4>Phase 10 workflow coverage</h4>
+<table>
+  <tr><th>Workflow</th><th>Backend/API</th><th>Mobile UI</th></tr>
+  <tr><td>Customer registration and login</td><td><span class="pass">PASS</span></td><td><span class="warn">NOT VERIFIED</span></td></tr>
+  <tr><td>Provider registration and login</td><td><span class="pass">PASS</span></td><td><span class="warn">NOT VERIFIED</span></td></tr>
+  <tr><td>JWT auth, role checks, unauthorized access</td><td><span class="pass">PASS</span></td><td><span class="warn">NOT VERIFIED in app screens</span></td></tr>
+  <tr><td>Persistent login and logout token clearing</td><td>Source inspection only</td><td><span class="warn">NOT VERIFIED</span></td></tr>
+  <tr><td>Browse/search/filter providers and categories</td><td><span class="pass">PASS</span></td><td><span class="warn">NOT VERIFIED</span></td></tr>
+  <tr><td>View provider profile</td><td><span class="pass">PASS</span></td><td><span class="warn">NOT VERIFIED</span></td></tr>
+  <tr><td>Create/cancel request and ownership restrictions</td><td><span class="pass">PASS</span></td><td><span class="warn">NOT VERIFIED</span></td></tr>
+  <tr><td>Provider accept/reject and status transitions</td><td><span class="pass">PASS</span></td><td><span class="warn">NOT VERIFIED</span></td></tr>
+  <tr><td>Review eligibility, duplicate prevention, ratings</td><td><span class="pass">PASS</span></td><td><span class="warn">NOT VERIFIED</span></td></tr>
+  <tr><td>Navigation, form feedback, loading/error states</td><td>Not covered by backend suites</td><td><span class="warn">NOT VERIFIED</span></td></tr>
+</table>
+
+<h3>2. Phase 11 — Security Report</h3>
+
+<h4>PostgreSQL TLS — Phase 11 fix</h4>
+<p>Phase 10 recorded <code>SELF_SIGNED_CERT_IN_CHAIN</code> because the node-postgres client did not have the database provider's root CA configured. Phase 11 resolved this:</p>
+<ul>
+  <li>Added <code>backend/certs/prod-ca-2021.crt</code> — the public Supabase root CA.</li>
+  <li>Updated <code>backend/src/config/db.js</code> to enforce strict CA-verified TLS (<code>rejectUnauthorized: true</code>) and strip conflicting SSL URL parameters.</li>
+  <li>Verified with a live <code>SELECT 1</code> through the application's configured PostgreSQL pool.</li>
+  <li>All 77 backend regression checks passed against the configured database with strict TLS enabled.</li>
+</ul>
+<div class="callout-ok">There is no configuration path that disables certificate verification. The CA path is configurable via <code>DATABASE_SSL_CA_CERT_PATH</code>; the default is <code>certs/prod-ca-2021.crt</code>.</div>
+
+<h4>Mobile dependency advisories</h4>
+<table>
+  <tr><th>Advisory</th><th>Chain</th><th>Status</th></tr>
+  <tr>
+    <td>GHSA-g3hv-75wg-m249 — potential DoS via globparts amplification</td>
+    <td>expo@58.1.5 → @expo/fingerprint@0.22.0 → minimatch@10.2.6</td>
+    <td><span class="warn">Unresolved</span> — fixed range starts at minimatch 11.0.1; @expo/fingerprint requires ^10.x</td>
+  </tr>
+  <tr>
+    <td>GHSA-c859-jr93-m5j4 — minimatch.escape() output mismatch</td>
+    <td>Same chain</td>
+    <td><span class="warn">Unresolved</span> — fixed range starts after minimatch 11.0.7</td>
+  </tr>
+</table>
+<div class="callout-warn">npm's suggested automatic fix downgrades Expo to SDK 52. No downgrade or forced override was applied. These advisories remain unresolved until Expo provides a compatible patched dependency chain.</div>
+
+<h4>Security review findings</h4>
+<table>
+  <tr><th>Area</th><th>Finding</th><th>Status</th></tr>
+  <tr><td>JWT verification</td><td>Restricted to HS256; subject and role checked before setting authenticated identity</td><td><span class="pass">Secure</span></td></tr>
+  <tr><td>Role middleware</td><td>Customer/provider access enforced; ownership derived from token, not client-supplied IDs</td><td><span class="pass">Secure</span></td></tr>
+  <tr><td>Request validation</td><td>Zod strict object shapes on all request bodies</td><td><span class="pass">Secure</span></td></tr>
+  <tr><td>SQL injection</td><td>All queries use pg parameterized statements; dynamic update fields selected from allowlist</td><td><span class="pass">Secure</span></td></tr>
+  <tr><td>Password storage</td><td>bcryptjs hashing; hashes never returned in API responses</td><td><span class="pass">Secure</span></td></tr>
+  <tr><td>Error responses</td><td>Error middleware logs error name/code only; no request bodies, SQL params, JWTs, or connection strings logged</td><td><span class="pass">Secure</span></td></tr>
+  <tr><td>Environment files</td><td>backend/.env and mobile/.env confirmed gitignored; .env.example files contain placeholders only</td><td><span class="pass">Secure</span></td></tr>
+  <tr><td>JWT revocation</td><td>Logout is client-side token discard; tokens remain valid until expiry</td><td><span class="warn">Known limitation</span></td></tr>
+  <tr><td>Backend production audit</td><td>npm audit --omit=dev: 0 vulnerabilities</td><td><span class="pass">Clean</span></td></tr>
+  <tr><td>Mobile production audit</td><td>3 moderate nodes in minimatch chain</td><td><span class="warn">Unresolved — see above</span></td></tr>
+</table>
+
+<h4>Phase 11 regression results</h4>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>npm run test:auth (13 checks)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>npm run test:provider (10 checks)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>npm run test:customer (20 checks)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>npm run test:tracking (16 checks)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>npm run test:reviews (18 checks)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>npm run lint (expo lint)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>npx tsc --noEmit (checkJs: false)</td><td><span class="pass">PASS</span></td></tr>
+  <tr><td>npx tsc --noEmit --allowJs --checkJs --skipLibCheck</td><td><span class="fail">FAIL</span> — existing JS diagnostics including ui.js use-before-initialization (fixed in Phase 12)</td></tr>
+  <tr><td>npx expo export --platform android</td><td><span class="pass">PASS</span></td></tr>
+</table>
+
+<h3>3. Remaining Limitations</h3>
+<ol>
+  <li>The two minimatch advisories remain unresolved until Expo's supported dependency chain provides a compatible patched minimatch release.</li>
+  <li>Interactive Android app workflows were not verified in Phase 10 or Phase 11 because the Expo Go first-run prompt prevented screen interaction.</li>
+  <li>JWT token revocation is not implemented. Tokens remain valid until expiry after logout.</li>
+  <li>Supabase CA rotation requires updating the bundled CA file (<code>backend/certs/prod-ca-2021.crt</code>) if Supabase changes its root CA.</li>
+</ol>
+
+<div class="footer">
+  Local Services Marketplace &nbsp;·&nbsp; Document 4 of 5: Testing and Security Report &nbsp;·&nbsp; Author: Vaishnavi &nbsp;·&nbsp; 2026-12-26
+</div>
+</body>
+</html>
