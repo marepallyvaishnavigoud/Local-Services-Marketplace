@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { Platform } from 'react-native';
 import { authApi } from '../api/services';
 import { clearToken, readToken, writeToken } from '../api/client';
 
@@ -10,13 +9,6 @@ export function SessionProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // During SSR pre-render on web, window is undefined.
-    // Resolve immediately so the pre-rendered HTML matches the initial
-    // client state and hydration succeeds without a blank page.
-    if (Platform.OS === 'web' && typeof window === 'undefined') {
-      setLoading(false);
-      return;
-    }
     let active = true;
     (async () => {
       const token = await readToken().catch(() => null);

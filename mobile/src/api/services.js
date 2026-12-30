@@ -15,4 +15,20 @@ export const providerApi = {
  updateStatus: async (id, status) => (await api.patch(`/provider/requests/${id}/status`, { status })).data,
 };
 export const requestApi = { create: async (data) => (await api.post('/requests', data)).data, list: async (params) => (await api.get('/requests/my-requests', { params })).data, get: async (id) => (await api.get(`/requests/${id}`)).data, cancel: async (id) => (await api.delete(`/requests/${id}`)).data };
-export const reviewApi = { list: async (providerId, params = {}) => (await api.get(`/reviews/provider/${providerId}`, { params })).data, summary: async (providerId) => (await api.get(`/reviews/provider/${providerId}/summary`)).data, submit: async (data) => (await api.post('/reviews', data)).data };
+export const reviewApi = {
+ list: async (providerId, params = {}) => (await api.get(`/reviews/provider/${providerId}`, { params })).data,
+ summary: async (providerId) => (await api.get(`/reviews/provider/${providerId}/summary`)).data,
+ submit: async (data) => (await api.post('/reviews', data)).data,
+ hasReviewForRequest: async (providerId, requestId) => {
+  const result = await api.get(`/reviews/provider/${providerId}`, { params: { limit: 100 } });
+  const reviews = [...(result.data.reviews || [])];
+  const pages = result.data.pagination?.total_pages || 1;
+  if (pages > 1) {
+   const remaining = await Promise.all(Array.from({ length: pages - 1 }, (_, index) =>
+    api.get(`/reviews/provider/${providerId}`, { params: { limit: 100, page: index + 2 } }),
+   ));
+   remaining.forEach(page => reviews.push(...(page.data.reviews || [])));
+  }
+  return reviews.some(review => review.request_id === requestId);
+ },
+};
